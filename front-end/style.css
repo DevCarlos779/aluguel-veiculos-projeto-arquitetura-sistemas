@@ -11,10 +11,18 @@
   --green: #1E7F4F;
   --display: "Bricolage Grotesque", "Segoe UI", sans-serif;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --sidebar-w: 248px;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -23,8 +31,11 @@ body {
   color: var(--ink);
   background: var(--paper);
   display: grid;
-  grid-template-columns: 248px 1fr;
+  /* minmax(0, 1fr) deixa a coluna encolher; sem isso uma tabela larga
+     empurra a página inteira para os lados em vez de rolar dentro do card */
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* ===== Menu lateral ===== */
@@ -35,6 +46,12 @@ aside {
   display: flex;
   flex-direction: column;
   gap: 30px;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
 }
 
 .brand {
@@ -121,13 +138,15 @@ nav button[aria-selected=true] {
 
 /* ===== Conteúdo principal ===== */
 main {
-  padding: 34px clamp(18px, 4vw, 48px);
+  padding: clamp(20px, 4vw, 34px) clamp(14px, 4vw, 48px);
   max-width: 1100px;
   width: 100%;
+  min-width: 0;
+  margin-inline: auto;
 }
 
 h1 {
-  font: 700 30px/1.15 var(--display);
+  font: 700 clamp(24px, 4.5vw, 30px)/1.15 var(--display);
   margin: 0 0 4px;
 }
 
@@ -140,19 +159,24 @@ h1 {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 20px;
+  padding: clamp(14px, 3vw, 20px);
   margin-bottom: 20px;
 }
 
 h2 {
-  font: 600 18px var(--display);
+  font: 600 clamp(16px, 2.6vw, 18px)/1.3 var(--display);
   margin: 0 0 14px;
+}
+
+code {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
 }
 
 /* ===== Formulários ===== */
 form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   gap: 14px;
   align-items: end;
 }
@@ -167,6 +191,8 @@ label {
 
 input,
 select {
+  width: 100%;
+  min-width: 0;
   padding: 9px 10px;
   border: 1px solid #B9C5CD;
   border-radius: 7px;
@@ -220,18 +246,33 @@ button:focus-visible {
 
 .row label {
   flex: 1;
-  min-width: 170px;
+  min-width: min(100%, 170px);
 }
 
 /* ===== Tabelas ===== */
+/* Telas médias: a tabela rola para os lados dentro do card.
+   As sombras laterais avisam que existe mais conteúdo. */
 .wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background:
+    linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)),
+    linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) 100% 0,
+    radial-gradient(farthest-side at 0 50%, rgba(20, 35, 46, .18), rgba(20, 35, 46, 0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(20, 35, 46, .18), rgba(20, 35, 46, 0)) 100% 0;
+  background-repeat: no-repeat;
+  background-size: 36px 100%, 36px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+}
+
+.wrap table {
+  min-width: 560px;
 }
 
 th {
@@ -324,63 +365,307 @@ section[hidden] {
   background: var(--red);
 }
 
-/* ===== Usuário logado ===== */
-.user {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 16px;
-  border-top: 1px solid #2A4252;
-  font-size: 14px;
-}
+/* =====================================================
+   RESPONSIVO
+   ===================================================== */
 
-#user-nome {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-td small {
-  color: var(--muted);
-}
-
-.badge.ATIVO {
-  background: #FCE8D2;
-  color: #9A5B0B;
-}
-
-.badge.DEVOLVIDO {
-  background: #DDF3E7;
-  color: var(--green);
-}
-
-/* ===== Responsivo ===== */
-@media (max-width: 760px) {
+/* ----- Telas grandes (monitores largos) ----- */
+@media (min-width: 1600px) {
   body {
-    grid-template-columns: 1fr;
+    font-size: 16px;
+  }
+
+  main {
+    max-width: 1240px;
+  }
+}
+
+/* ----- Tablet em pé e notebooks pequenos ----- */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-w: 208px;
   }
 
   aside {
+    padding: 24px 14px;
+    gap: 24px;
+  }
+
+  .brand {
+    font-size: 19px;
+    gap: 10px;
+  }
+
+  .tag {
+    width: 30px;
+    height: 38px;
+  }
+
+  nav button {
+    padding: 10px;
+    font-size: 14.5px;
+  }
+}
+
+/* ----- Notebooks pequenos: tabela mais compacta pra caber ----- */
+@media (min-width: 901px) and (max-width: 1200px) {
+  table {
+    font-size: 13.5px;
+  }
+
+  th,
+  td {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .wrap table {
+    min-width: 0;
+  }
+
+  td.act button {
+    margin-left: 4px;
+    padding: 6px 8px;
+  }
+}
+
+/* ----- Menu vira barra no topo ----- */
+@media (max-width: 760px) {
+  body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  aside {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: auto;
+    overflow: visible;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    padding: 14px;
+    gap: 10px 16px;
+    padding: 10px 14px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+
+  .brand {
+    font-size: 18px;
+    flex: none;
+  }
+
+  .tag {
+    width: 26px;
+    height: 34px;
+    border-radius: 5px 5px 11px 11px;
+  }
+
+  .tag::before {
+    top: 5px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
   }
 
   nav {
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex: 1 1 300px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  nav button {
+    justify-content: center;
+    padding: 9px 8px;
+    font-size: 14px;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .dot {
+    margin-left: 0;
   }
 
   .note {
     display: none;
   }
 
-  .user {
-    flex-direction: row;
+  main {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+}
+
+/* ----- Celular e tablet em pé: tabelas viram cartões ----- */
+@media (max-width: 900px) {
+  /* Clientes e Veículos: cada linha vira um cartão.
+     Os rótulos vêm do CSS, então o script.js não precisa mudar.
+     A tabela de Aluguéis tem colunas montadas pelo script,
+     por isso ela continua rolando para os lados. */
+  #tab-clientes .wrap,
+  #tab-veiculos .wrap {
+    overflow: visible;
+    background: none;
+  }
+
+  #tab-clientes table,
+  #tab-veiculos table,
+  #tab-clientes tbody,
+  #tab-veiculos tbody,
+  #cli-body tr,
+  #vei-body tr {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* cabeçalho some da vista, mas continua para leitores de tela */
+  #tab-clientes thead,
+  #tab-veiculos thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  #cli-body tr,
+  #vei-body tr {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-bottom: 12px;
+  }
+
+  #cli-body td,
+  #vei-body td {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    margin-left: auto;
-    padding-top: 0;
-    border-top: 0;
+    gap: 14px;
+    padding: 7px 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  #cli-body td::before,
+  #vei-body td::before {
+    font-weight: 600;
+    color: var(--muted);
+    text-align: left;
+    flex: none;
+  }
+
+  #cli-body td:nth-child(1):not(.empty)::before { content: "Nome"; }
+  #cli-body td:nth-child(2):not(.empty)::before { content: "CPF"; }
+  #cli-body td:nth-child(3):not(.empty)::before { content: "E-mail"; }
+  #cli-body td:nth-child(4):not(.empty)::before { content: "Telefone"; }
+
+  #vei-body td:nth-child(1):not(.empty)::before { content: "Placa"; }
+  #vei-body td:nth-child(2):not(.empty)::before { content: "Veículo"; }
+  #vei-body td:nth-child(3):not(.empty)::before { content: "Ano"; }
+  #vei-body td:nth-child(4):not(.empty)::before { content: "Diária"; }
+  #vei-body td:nth-child(5):not(.empty)::before { content: "Situação"; }
+
+  #cli-body td.act,
+  #vei-body td.act {
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  #cli-body td.act button,
+  #vei-body td.act button {
+    margin-left: 0;
+    flex: 1;
+  }
+
+  #cli-body td.empty,
+  #vei-body td.empty {
+    display: block;
+    text-align: center;
+    padding: 20px 6px;
+  }
+}
+
+/* ----- Celular: formulários e avisos ----- */
+@media (max-width: 640px) {
+  .sub {
+    margin-bottom: 18px;
+  }
+
+  .card {
+    margin-bottom: 16px;
+  }
+
+  /* botões ocupam a linha e ficam fáceis de tocar */
+  .row label {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .row .btn,
+  .row.sem-margem .btn {
+    flex: 1 1 140px;
+  }
+
+  /* aviso (toast) ocupa a largura da tela */
+  #toast {
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+/* ----- Celulares bem pequenos ----- */
+@media (max-width: 380px) {
+  body {
+    font-size: 14px;
+  }
+
+  nav button {
+    font-size: 13px;
+    padding: 9px 4px;
+    gap: 6px;
+  }
+
+  .brand {
+    font-size: 17px;
+  }
+}
+
+/* ----- Celular deitado: não gasta altura com menu fixo ----- */
+@media (max-width: 900px) and (max-height: 520px) and (orientation: landscape) {
+  aside {
+    position: static;
+  }
+}
+
+/* ----- Telas de toque ----- */
+@media (pointer: coarse) {
+  /* 16px evita o zoom automático do iPhone ao tocar num campo */
+  input,
+  select {
+    font-size: 16px;
+  }
+
+  .btn,
+  input,
+  select,
+  nav button {
+    min-height: 44px;
+  }
+
+  td.act button {
+    min-height: 40px;
   }
 }
 
