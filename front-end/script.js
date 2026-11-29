@@ -1,28 +1,3 @@
-const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);false
-const API = LOCAL
-  ? {
-      clientes: "http://localhost:3002/clientes",
-      veiculos: "http://localhost:3003/veiculos",
-      alugueis: "http://localhost:3004/alugueis"
-    }
-  : {
-      clientes: "https://clientes-service-production-4bb01a11.up.railway.app/clientes",
-      veiculos: "https://veiculos-service-production.up.railway.app/veiculos",
-      alugueis: "https://ENDERECO-DO-KEVIN.up.railway.app/alugueis"
-    };
-
-const ALUGUEL = {
-  criar: d => ({
-    cpfCliente: d.cpf,
-    placaVeiculo: d.placa,
-    dias: Number(d.dias)
-  }),
-  devolver: id => ({
-    url: `${API.alugueis}/${id}/devolucao`,
-    method: "PATCH"
-  })
-};
-
 const $ = s => document.querySelector(s);
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -89,7 +64,7 @@ document.querySelectorAll("nav button").forEach(b => {
 });
 
 async function ping() {
-  for (const n of Object.keys(API)) {
+  for (const n of ["clientes", "veiculos", "alugueis"]) {
     let ok = false;
     try {
       ok = (await fetch(API[n])).ok;
@@ -274,53 +249,91 @@ $("#vei-body").onclick = run(async e => {
 });
 
 let alugueis = [];
+let aluFiltro = "";
 
-const listarAlugueis = run(async () => {
-  alugueis = await call(API.alugueis);
+const dataFmt = d => new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
-  const cols = alugueis.length ? Object.keys(alugueis[0]) : [];
-
-  $("#alu-head").innerHTML = cols.length
-    ? `<tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}<th></th></tr>`
-    : "";
-
-  $("#alu-body").innerHTML = alugueis.length
-    ? alugueis.map(a => `
+function renderAlugueis(lista) {
+  alugueis = lista;
+  $("#alu-body").innerHTML = lista.length
+    ? lista.map(a => `
         <tr>
-          ${cols.map(c => `<td>${esc(a[c])}</td>`).join("")}
+          <td>${esc(a.cliente_nome)}<br><small>${esc(cpfFmt(a.cliente_cpf))}</small></td>
+          <td>${esc(a.veiculo_descricao)}<br><small>${esc(a.veiculo_placa)}</small></td>
+          <td>${dataFmt(a.data_inicio)}</td>
+          <td>${a.status === "DEVOLVIDO"
+            ? dataFmt(a.data_devolucao)
+            : dataFmt(a.data_prevista_devolucao) + " <small>(prevista)</small>"}</td>
+          <td>${brl(a.valor_total)}</td>
+          <td>
+            <span class="badge ${esc(a.status)}">
+              ${a.status === "ATIVO" ? "Em andamento" : "Devolvido"}
+            </span>
+          </td>
           <td class="act">
-            <button class="btn sec" data-id="${esc(a.id)}">Registrar devolução</button>
+            ${a.status === "ATIVO"
+              ? `<button class="btn sec" data-id="${a.id}">Registrar devolução</button>`
+              : ""}
           </td>
         </tr>`).join("")
-    : `<tr><td class="empty">Nenhum aluguel registrado. Use o formulário acima para realizar o primeiro.</td></tr>`;
+    : `<tr><td colspan="7" class="empty">Nenhum aluguel encontrado. Use o formulário acima para realizar o primeiro.</td></tr>`;
+}
+
+const listarAlugueis = run(async () => {
+  renderAlugueis(await call(API.alugueis + (aluFiltro ? `?status=${aluFiltro}` : "")));
 });
 
 $("#f-alu").onsubmit = run(async e => {
   e.preventDefault();
   const d = formData(e.target);
-  d.cpf = d.cpf.replace(/\D/g, "");
 
-  await call(API.alugueis, "POST", ALUGUEL.criar(d));
-  toast("Aluguel realizado");
+  const a = await call(API.alugueis, "POST", {
+    cpf_cliente: d.cpf.replace(/\D/g, ""),
+    placa_veiculo: d.placa,
+    dias: Number(d.dias)
+  });
+  toast(`Aluguel realizado. Total previsto: ${brl(a.valor_total)}`);
 
   e.target.reset();
+  aluFiltro = "";
   listarAlugueis();
   listarVeiculos();
 });
 
-$("#alu-todos").onclick = listarAlugueis;
+$("#alu-todos").onclick = () => { aluFiltro = ""; listarAlugueis(); };
+$("#alu-ativos").onclick = () => { aluFiltro = "ATIVO"; listarAlugueis(); };
 
 $("#alu-body").onclick = run(async e => {
   const b = e.target.closest("button");
   if (!b) return;
 
-  const r = ALUGUEL.devolver(b.dataset.id);
-  await call(r.url, r.method);
-  toast("Devolução registrada");
+  const a = await call(`${API.alugueis}/${b.dataset.id}/devolucao`, "PATCH");
+  toast(`Devolução registrada. Total: ${brl(a.valor_total)}`);
 
   listarAlugueis();
   listarVeiculos();
 });
+
+// ===== Sessão (login) =====
+function sair() {
+  localStorage.removeItem("token");
+  location.replace("login.html");
+}
+
+$("#logout").onclick = sair;
+
+// Confere o token no serviço de autenticação e mostra o nome de quem está logado.
+(async function verificarSessao() {
+  try {
+    const r = await fetch(API.autenticacao + "/perfil", {
+      headers: { Authorization: "Bearer " + localStorage.getItem("token") }
+    });
+    if (r.status === 401) return sair();
+    if (r.ok) $("#user-nome").textContent = (await r.json()).nome;
+  } catch {
+    toast("Serviço de autenticação fora do ar.", true);
+  }
+})();
 
 listarClientes();
 listarVeiculos();

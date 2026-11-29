@@ -1,0 +1,73 @@
+/* Página de login: reaproveita as cores e componentes do style.css */
+
+body.auth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-template-columns: none;
+  padding: 24px;
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-box .brand {
+  margin-bottom: 22px;
+  justify-content: center;
+}
+
+.auth h1 {
+  font-size: 26px;
+}
+
+.auth .sub {
+  margin-bottom: 20px;
+}
+
+.auth form {
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+
+.auth .btn {
+  width: 100%;
+}
+
+.auth hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 22px 0;
+}
+
+.links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 0;
+  font-size: 14px;
+}
+
+.links a {
+  color: var(--teal);
+  font-weight: 500;
+}
+
+.codigo {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #FFF6DD;
+  border: 1px solid #EBCB78;
+  border-radius: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.codigo code {
+  font-weight: 600;
+}
+
+.codigo small {
+  color: var(--muted);
+}

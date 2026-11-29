@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Aluguel de veículos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
+  <script>
+    // Quem já está logado vai direto para o painel.
+    if (localStorage.getItem("token")) location.replace("index.html");
+  </script>
+</head>
+
+<body class="auth">
+
+  <div class="auth-box">
+    <div class="brand">
+      <span class="tag"></span>
+      Aluguel de veículos
+    </div>
+
+    <div class="card">
+
+      <!-- ===== ENTRAR ===== -->
+      <section id="p-login">
+        <h1>Entrar</h1>
+        <p class="sub">Acesse o painel de controle.</p>
+
+        <form id="f-login">
+          <label>E-mail
+            <input name="email" type="email" required autocomplete="username">
+          </label>
+          <label>Senha
+            <input name="senha" type="password" required autocomplete="current-password">
+          </label>
+          <button class="btn" type="submit">Entrar</button>
+        </form>
+
+        <p class="links">
+          <a href="#" data-go="recuperar">Esqueci minha senha</a>
+          <a href="#" data-go="registrar">Criar conta</a>
+        </p>
+      </section>
+
+      <!-- ===== CRIAR CONTA ===== -->
+      <section id="p-registrar" hidden>
+        <h1>Criar conta</h1>
+        <p class="sub">Cadastre-se para acessar o painel.</p>
+
+        <form id="f-registrar">
+          <label>Nome
+            <input name="nome" required maxlength="100" autocomplete="name">
+          </label>
+          <label>E-mail
+            <input name="email" type="email" required maxlength="100" autocomplete="username">
+          </label>
+          <label>Senha (mínimo 6 caracteres)
+            <input name="senha" type="password" required minlength="6" autocomplete="new-password">
+          </label>
+          <label>Confirmar senha
+            <input name="confirmar" type="password" required minlength="6" autocomplete="new-password">
+          </label>
+          <button class="btn" type="submit">Criar conta</button>
+        </form>
+
+        <p class="links">
+          <a href="#" data-go="login">Já tenho conta</a>
+        </p>
+      </section>
+
+      <!-- ===== RECUPERAR SENHA ===== -->
+      <section id="p-recuperar" hidden>
+        <h1>Recuperar senha</h1>
+        <p class="sub">Gere um código e use-o para definir uma nova senha.</p>
+
+        <h2>1. Gerar código</h2>
+        <form id="f-rec1">
+          <label>E-mail da conta
+            <input name="email" type="email" required autocomplete="username">
+          </label>
+          <button class="btn sec" type="submit">Gerar código</button>
+        </form>
+
+        <div id="rec-codigo" class="codigo" hidden>
+          Seu código (vale 15 minutos): <code id="rec-token"></code><br>
+          <small>Em um sistema real, ele seria enviado por e-mail.</small>
+        </div>
+
+        <hr>
+
+        <h2>2. Nova senha</h2>
+        <form id="f-rec2">
+          <label>Código
+            <input name="token" required autocomplete="off">
+          </label>
+          <label>Nova senha (mínimo 6 caracteres)
+            <input name="senha" type="password" required minlength="6" autocomplete="new-password">
+          </label>
+          <label>Confirmar nova senha
+            <input name="confirmar" type="password" required minlength="6" autocomplete="new-password">
+          </label>
+          <button class="btn" type="submit">Redefinir senha</button>
+        </form>
+
+        <p class="links">
+          <a href="#" data-go="login">Voltar para o login</a>
+        </p>
+      </section>
+
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+</body>
+
+</html>

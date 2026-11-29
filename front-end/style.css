@@ -324,6 +324,35 @@ section[hidden] {
   background: var(--red);
 }
 
+/* ===== Usuário logado ===== */
+.user {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #2A4252;
+  font-size: 14px;
+}
+
+#user-nome {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+td small {
+  color: var(--muted);
+}
+
+.badge.ATIVO {
+  background: #FCE8D2;
+  color: #9A5B0B;
+}
+
+.badge.DEVOLVIDO {
+  background: #DDF3E7;
+  color: var(--green);
+}
+
 /* ===== Responsivo ===== */
 @media (max-width: 760px) {
   body {
@@ -344,6 +373,14 @@ section[hidden] {
 
   .note {
     display: none;
+  }
+
+  .user {
+    flex-direction: row;
+    align-items: center;
+    margin-left: auto;
+    padding-top: 0;
+    border-top: 0;
   }
 }
 

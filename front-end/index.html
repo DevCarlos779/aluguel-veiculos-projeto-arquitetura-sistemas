@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>
+    if (!localStorage.getItem("token")) location.replace("login.html");
+  </script>
 </head>
 
 <body>
@@ -33,6 +36,11 @@
     </nav>
 
     <p class="note">A bolinha mostra se o serviço está respondendo.</p>
+
+    <div class="user">
+      <span id="user-nome"></span>
+      <button class="btn sec" id="logout" type="button">Sair</button>
+    </div>
   </aside>
 
   <main>
@@ -153,12 +161,6 @@
       <h1>Aluguéis</h1>
       <p class="sub">Locações em andamento e devoluções.</p>
 
-      <div class="warn">
-        Este serviço é do Kevin. Os caminhos e campos abaixo são uma suposição;
-        ajuste <code>API.alugueis</code> e <code>ALUGUEL</code> no início do
-        <code>script.js</code> depois de combinar o contrato com ele.
-      </div>
-
       <div class="card">
         <h2>Novo aluguel</h2>
         <form id="f-alu">
@@ -179,11 +181,22 @@
 
       <div class="card">
         <div class="row">
-          <button class="btn sec" id="alu-todos" type="button">Atualizar lista</button>
+          <button class="btn sec" id="alu-todos" type="button">Ver todos</button>
+          <button class="btn sec" id="alu-ativos" type="button">Só em andamento</button>
         </div>
         <div class="wrap">
           <table>
-            <thead id="alu-head"></thead>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Veículo</th>
+                <th>Retirada</th>
+                <th>Devolução</th>
+                <th>Valor</th>
+                <th>Situação</th>
+                <th></th>
+              </tr>
+            </thead>
             <tbody id="alu-body"></tbody>
           </table>
         </div>
@@ -194,6 +207,7 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <script src="config.js"></script>
   <script src="script.js"></script>
 </body>
 
