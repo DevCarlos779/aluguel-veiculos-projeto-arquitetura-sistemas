@@ -10,8 +10,8 @@ const API = LOCAL
       alugueis: "http://localhost:3004/alugueis"
     }
   : {
-      autenticacao: "https://ENDERECO-DA-AUTENTICACAO.up.railway.app/auth",
+      autenticacao: "https://autenticacao-production.up.railway.app/auth",
       clientes: "https://clientes-service-production-4bb01a11.up.railway.app/clientes",
       veiculos: "https://veiculos-service-production.up.railway.app/veiculos",
-      alugueis: "https://ENDERECO-DOS-ALUGUEIS.up.railway.app/alugueis"
+      alugueis: "https://alugueis-production.up.railway.app/alugueis"
     };
